@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Portal de aplicaciones</title>
+<meta name="claude:search" content="Portal con enlaces a aplicaciones web hechas con vibe coding. Es una matriz de fichas apaisadas sobre fondo gris azulado, con un color suave por tipo: hogar, empresa general, empresa de servicios y empresa de producción. Arriba hay un filtro por tipo. Cada ficha explica qué hace la aplicación, qué backend usa, dónde está publicada y cómo se accede, y tiene un botón para abrirla.">
+<meta name="description" content="Aplicaciones web hechas con vibe coding, para el hogar y para la empresa.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&display=swap">
+<style>
+/* Matriz de fichas apaisadas sobre pizarra; un tono apagado por tipo. Mismo aspecto en claro y oscuro. */
+:root{color-scheme:dark;--bg:#1e2732;--card:#293441;--line:#3d4a5a;--ink:#eef1f5;--soft:#b9c3cf}
+*,*::before{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-weight:600;line-height:1.15;letter-spacing:-.01em;margin:0;text-wrap:balance}
+p{margin:0}
+.w{max-width:1320px;margin:0 auto;padding-inline:max(16px,3vw)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{padding-block:clamp(28px,3.6vw,48px) 26px}
+h1{font-size:clamp(32px,3.8vw,44px)}
+#filtro{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+#filtro button{display:inline-flex;align-items:center;gap:9px;min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:6px;background:transparent;color:var(--soft);font:500 15px Figtree,system-ui,sans-serif;cursor:pointer}
+#filtro button::before{content:"";width:10px;height:10px;border-radius:2px;background:var(--a)}
+#filtro button:hover{color:var(--ink);border-color:var(--a)}
+#filtro button[aria-pressed=true]{background:var(--card);border-color:var(--a);color:var(--ink)}
+#filtro button:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+</style>
+<header class="w">
+  <h1>Portal de aplicaciones</h1>
+  <div id="filtro" role="group" aria-label="Filtrar por tipo"></div>
+</header>
+
+<style>
+#fichas{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,500px),1fr));gap:16px}
+article{display:grid;grid-template-columns:minmax(0,1fr) 34%;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.txt{display:flex;flex-direction:column;padding:18px 20px 16px}
+h2{font-size:22px}
+.que{color:var(--soft);font-size:15.5px;line-height:1.42;margin:7px 0 12px}
+.donde{margin-top:auto;font-size:14.5px;line-height:1.4}
+.dib{display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:8px;background:var(--c);padding:12px;text-align:center}
+.dib svg{display:block;width:100%;height:auto;max-height:92px}
+.tipo{font-size:14px;line-height:1.25;font-weight:500;color:var(--a)}
+a.btn{display:flex;align-items:center;justify-content:center;width:100%;max-width:150px;min-height:36px;border:1px solid var(--a);border-radius:6px;color:var(--ink);font-weight:600;font-size:15px;text-decoration:none}
+a.btn:hover{background:var(--a);color:#1e2732}
+a.btn:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+@media(max-width:560px){article{grid-template-columns:minmax(0,1fr) 37%}.txt{padding:15px 14px}h2{font-size:20px}.que{font-size:15px}.dib{padding:12px 10px}a.btn{min-height:44px}}
+</style>
+<main class="w"><div id="fichas"></div></main>
+
+<style>
+footer{padding-block:28px 44px;color:var(--soft);font-size:15px}
+</style>
+<footer class="w">
+  <p>Las aplicaciones con acceso privado piden usuario o código. Si quieres ver una, te la enseño yo.</p>
+  <p>Actualizado en diciembre de 2026.</p>
+</footer>
+
+<script>
+{
+/* ===== DATOS DEL PORTAL: para añadir una aplicación, copia un bloque de APPS y cámbialo =====
+   tipo: hogar | general | servicios | produccion
+   backend: déjalo vacío ('') si la aplicación no usa ninguno
+   dibujo: nombre de un dibujo de la lista DIBUJOS (si no hay, sale uno genérico) */
+const TIPOS=[
+ {id:'hogar',nombre:'Hogar',color:'#654f50',claro:'#dcaea4'},
+ {id:'general',nombre:'Empresa general',color:'#40587a',claro:'#a3c0de'},
+ {id:'servicios',nombre:'Empresa de servicios',color:'#655b45',claro:'#d9c494'},
+ {id:'produccion',nombre:'Empresa de producción',color:'#3d5c54',claro:'#a0cbb9'}
+];
+const APPS=[
+ {id:'alquileres',tipo:'hogar',nombre:'Gestión de alquileres',
+  que:'Lleva los contratos, los inquilinos y las facturas de suministros de varios pisos, y reparte los gastos de cada uno.',
+  backend:'Supabase',donde:'Vercel',acceso:'acceso privado',
+  url:'https://facturas-alquiler.vercel.app/',dibujo:'pisos'},
+ {id:'calculadora',tipo:'hogar',nombre:'Calculadora inmobiliaria',
+  que:'Ayuda a decidir si compensa comprar una vivienda para alquilarla: impuestos, hipoteca, ingresos y rentabilidad.',
+  backend:'',donde:'Claude',acceso:'acceso abierto',
+  url:'https://claude.ai/artifact/Bg4VB8k7Rc1ZJediCRNqqs',dibujo:'calculadora'},
+ {id:'tiros',tipo:'hogar',nombre:'Tiros de 3',
+  que:'Apunta desde el móvil los entrenamientos de triples en cinco posiciones de la pista y muestra cómo evoluciona el acierto.',
+  backend:'Supabase',donde:'GitHub Pages',acceso:'acceso privado',
+  url:'https://jm25ml.github.io/basket/',dibujo:'pista'},
+ {id:'partidos',tipo:'hogar',nombre:'Partidos Valencia Basket',
+  que:'Calendario del Valencia Basket en Euroliga y Liga ACB, con clasificación, plantillas y estadísticas, también con el partido en directo.',
+  backend:'Supabase',donde:'Vercel',acceso:'acceso abierto',
+  url:'https://partidos-vbc.vercel.app/',dibujo:'partidos'},
+ {id:'paqueteria',tipo:'general',nombre:'Asignador de paquetería',
+  que:'Elige el transportista más barato para cada pedido según las tarifas pactadas y calcula el ahorro frente al transportista actual.',
+  backend:'',donde:'GitHub Pages',acceso:'acceso abierto',
+  url:'https://jm25ml.github.io/paqueteria/',dibujo:'paquete'},
+ {id:'proyectos-financiados',tipo:'servicios',nombre:'Proyectos financiados',
+  que:'Recoge las horas y los gastos de proyectos con ayudas públicas y prepara los informes. Lee las facturas en PDF con inteligencia artificial.',
+  backend:'Supabase + Claude',donde:'GitHub Pages',acceso:'acceso privado',
+  url:'https://jm25ml.github.io/proyectos-financiados/',dibujo:'horas'},
+ {id:'planificacion',tipo:'produccion',nombre:'Planificación a corto plazo',
+  que:'Ayuda a un fabricante a decidir qué producir: días de stock, pedidos del cliente frente a lo esperable y componente que limita la fabricación.',
+  backend:'Supabase',donde:'GitHub Pages',acceso:'acceso abierto',
+  url:'https://jm25ml.github.io/planificacion-cp/',dibujo:'fabrica'},
+ {id:'visor-bom',tipo:'produccion',nombre:'Visor BOM multinivel',
+  que:'Muestra la lista de materiales de un producto por niveles, calcula los componentes necesarios, dice dónde se usa cada uno y avisa de errores.',
+  backend:'',donde:'Claude',acceso:'acceso abierto',
+  url:'https://claude.ai/artifact/91HvNwPnoS2w9ihc3L3PFm',dibujo:'bom'}
+];
+/* ===== fin de los datos ===== */
+
+const rep=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('');
+const DIBUJOS={
+ pisos:`<rect x="16" y="206" width="368" height="4" fill="#1e2732"/><path d="M52 206V62h126v144z" fill="#f0f2f5"/><path d="M178 206V62l22 14v130z" fill="#1e2732" opacity=".3"/><rect x="44" y="52" width="142" height="12" fill="#1e2732"/>${rep(9,i=>`<rect x="${68+i%3*34}" y="${80+(i/3|0)*36}" width="24" height="24" fill="${[1,5,6].includes(i)?'var(--a)':'#1e2732'}"/>`)}<rect x="103" y="184" width="24" height="22" fill="var(--c)"/><path d="M240 40h108v166l-13-9-14 9-14-9-13 9-14-9-13 9-14-9-13 9z" fill="#f0f2f5"/><path d="M296 58l-16 26h13l-5 20 20-28h-13l6-18z" fill="var(--a)"/><path d="M256 122h76M256 138h52" stroke="#1e2732" stroke-width="6"/><rect x="256" y="156" width="38" height="16" fill="#1e2732"/><rect x="294" y="156" width="24" height="16" fill="var(--c)"/><rect x="318" y="156" width="14" height="16" fill="var(--a)"/>`,
+ pista:`<rect x="30" y="24" width="340" height="250" fill="none" stroke="#f0f2f5" stroke-width="6"/><path d="M62 24v44a138 138 0 0 0 276 0V24" fill="none" stroke="#f0f2f5" stroke-width="6"/><rect x="152" y="24" width="96" height="112" fill="#1e2732" opacity=".28"/><path d="M152 24v112h96V24M164 136a36 36 0 0 0 72 0" fill="none" stroke="#f0f2f5" stroke-width="6"/><path d="M176 40h48" stroke="#1e2732" stroke-width="7"/><circle cx="200" cy="54" r="11" fill="none" stroke="var(--a)" stroke-width="6"/>${[[62,48],[100,164],[200,206],[300,164],[338,48]].map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="15" fill="#f0f2f5" stroke="#1e2732" stroke-width="7"/>`).join('')}`,
+ paquete:`<rect x="16" y="206" width="368" height="4" fill="#1e2732"/><path d="M40 92h176v98H40z" fill="#f0f2f5"/><path d="M216 120h50l34 36v34h-84z" fill="#f0f2f5"/><path d="M230 132h30l22 24h-52z" fill="#1e2732"/><path d="M40 168h260v22H40z" fill="#1e2732" opacity=".18"/><circle cx="88" cy="194" r="21" fill="#1e2732"/><circle cx="88" cy="194" r="8" fill="#f0f2f5"/><circle cx="252" cy="194" r="21" fill="#1e2732"/><circle cx="252" cy="194" r="8" fill="#f0f2f5"/><path d="M96 106h62v52H96z" fill="var(--a)"/><path d="M121 106h12v22h-12z" fill="#1e2732"/><rect x="250" y="34" width="112" height="14" fill="#f0f2f5" opacity=".5"/><rect x="250" y="56" width="58" height="14" fill="var(--a)"/><rect x="250" y="78" width="88" height="14" fill="#f0f2f5" opacity=".5"/><path d="M320 62l6 7 12-14" fill="none" stroke="#f0f2f5" stroke-width="5"/>`,
+ horas:`<rect x="36" y="44" width="196" height="166" rx="8" fill="#f0f2f5"/><path d="M36 80V52a8 8 0 0 1 8-8h180a8 8 0 0 1 8 8v28z" fill="#1e2732"/><path d="M74 32v26M194 32v26" stroke="#1e2732" stroke-width="10" stroke-linecap="round"/>${rep(5,i=>{const h=[62,88,44,96,70][i];return`<rect x="${54+i*34}" y="${198-h}" width="24" height="${h}" fill="${i===3?'var(--c)':'#1e2732'}"/>`})}<path d="M258 60h78l28 28v138H258z" fill="#f0f2f5"/><path d="M336 60v28h28z" fill="#1e2732"/><path d="M274 108h64M274 126h74M274 144h48" stroke="#1e2732" stroke-width="6"/><rect x="274" y="172" width="74" height="34" fill="var(--c)"/><path d="M322 180a12 12 0 1 0 0 18M296 186h18M296 193h18" fill="none" stroke="#f0f2f5" stroke-width="4"/>`,
+ fabrica:`<rect x="16" y="206" width="368" height="4" fill="#1e2732"/><rect x="58" y="42" width="26" height="90" fill="#f0f2f5"/><rect x="58" y="54" width="26" height="12" fill="var(--c)"/><path d="M36 206v-86l54-34v34l54-34v34l54-34v120z" fill="#f0f2f5"/><path d="M198 86l16 12v108h-16z" fill="#1e2732" opacity=".3"/>${rep(4,i=>`<rect x="${52+i*36}" y="140" width="22" height="20" fill="#1e2732"/>`)}<rect x="104" y="172" width="40" height="34" fill="var(--a)"/>${[[0,4],[1,2],[2,5]].map(([c,n])=>rep(n,r=>`<rect x="${238+c*48}" y="${184-r*26}" width="38" height="21" fill="${c===1?'var(--a)':'#f0f2f5'}"/>`)).join('')}<path d="M232 132h148" stroke="#1e2732" stroke-width="5" stroke-dasharray="10 7"/>`,
+ calculadora:`<rect x="16" y="206" width="368" height="4" fill="#1e2732"/><path d="M50 206v-84h138v84z" fill="#f0f2f5"/><path d="M32 126l87-74 87 74z" fill="#1e2732"/><rect x="104" y="156" width="32" height="50" fill="var(--c)"/><rect x="66" y="140" width="24" height="24" fill="var(--a)"/><rect x="150" y="140" width="24" height="24" fill="var(--a)"/><rect x="238" y="40" width="116" height="166" rx="8" fill="#f0f2f5"/><rect x="252" y="54" width="88" height="32" fill="#1e2732"/><path d="M262 76l16-10 14 6 18-12 18 6" fill="none" stroke="var(--a)" stroke-width="4"/>${rep(9,i=>`<rect x="${252+i%3*31}" y="${98+(i/3|0)*32}" width="26" height="24" fill="${i===8?'var(--a)':'#1e2732'}"/>`)}`,
+ bom:`<path d="M200 76v28M80 146v-42h240v42M200 104v42M80 176v20M44 216v-20h72v20M320 176v20M284 216v-20h72v20M200 176v40" fill="none" stroke="#1e2732" stroke-width="6"/><rect x="146" y="34" width="108" height="46" fill="#f0f2f5"/><rect x="156" y="44" width="26" height="26" fill="var(--a)"/><path d="M192 50h50M192 64h34" stroke="#1e2732" stroke-width="5"/>${[42,162,282].map(x=>`<rect x="${x}" y="134" width="76" height="44" fill="#f0f2f5"/><rect x="${x+9}" y="146" width="20" height="20" fill="#1e2732"/><path d="M${x+38} 156h28" stroke="#1e2732" stroke-width="5"/>`).join('')}${[44,116,200,284,356].map((x,i)=>`<rect x="${x-24}" y="208" width="48" height="26" fill="${i%2?'#f0f2f5':'var(--a)'}"/>`).join('')}`,
+ partidos:`<rect x="36" y="52" width="176" height="158" rx="8" fill="#f0f2f5"/><path d="M36 86V60a8 8 0 0 1 8-8h160a8 8 0 0 1 8 8v26z" fill="#1e2732"/><path d="M74 40v24M174 40v24" stroke="#1e2732" stroke-width="10" stroke-linecap="round"/>${rep(12,i=>`<rect x="${54+i%4*37}" y="${100+(i/4|0)*34}" width="28" height="24" fill="${[2,5,11].includes(i)?'var(--a)':'#1e2732'}"/>`)}<circle cx="298" cy="136" r="66" fill="var(--a)"/><path d="M298 70v132M232 136h132M252 89c30 26 30 68 0 94M344 89c-30 26-30 68 0 94" fill="none" stroke="#1e2732" stroke-width="6"/>`,
+ generico:`<rect x="60" y="46" width="280" height="158" rx="10" fill="#f0f2f5"/><path d="M60 78V56a10 10 0 0 1 10-10h260a10 10 0 0 1 10 10v22z" fill="#1e2732"/><rect x="84" y="100" width="96" height="80" fill="#1e2732"/><path d="M204 108h112M204 134h112M204 160h70" stroke="#1e2732" stroke-width="8"/>`
+};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const $=i=>document.getElementById(i);
+$('fichas').innerHTML=TIPOS.flatMap(t=>APPS.filter(a=>a.tipo===t.id).map(a=>`
+<article data-tipo="${t.id}" style="--c:${t.color};--a:${t.claro}">
+ <div class="txt"><h2>${esc(a.nombre)}</h2><p class="que">${esc(a.que)}</p><p class="donde">${esc([a.backend,a.donde].filter(Boolean).join(' + '))} · ${esc(a.acceso)}</p></div>
+ <div class="dib"><p class="tipo">${esc(t.nombre)}</p><svg viewBox="16 20 368 224" aria-hidden="true">${DIBUJOS[a.dibujo]||DIBUJOS.generico}</svg>
+ <a class="btn" href="${esc(a.url)}" target="_blank" rel="noopener" aria-label="Abrir ${esc(a.nombre)}">Abrir</a></div>
+</article>`)).join('');
+$('filtro').innerHTML=[{id:'todas',nombre:'Todas',claro:'var(--soft)'},...TIPOS].map(t=>
+ `<button type="button" data-id="${t.id}" style="--a:${t.claro}">${esc(t.nombre)} (${t.id==='todas'?APPS.length:APPS.filter(a=>a.tipo===t.id).length})</button>`).join('');
+/* El tipo elegido va en la dirección (#hogar), para poder enviar el enlace ya filtrado */
+function filtrar(id){
+ if(!TIPOS.some(t=>t.id===id))id='todas';
+ document.querySelectorAll('#filtro button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===id));
+ document.querySelectorAll('article').forEach(f=>f.hidden=id!=='todas'&&f.dataset.tipo!==id);
+}
+$('filtro').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;filtrar(b.dataset.id);
+ try{history.replaceState(null,'','#'+b.dataset.id)}catch(_){}});
+addEventListener('hashchange',()=>filtrar(location.hash.slice(1)));
+filtrar(location.hash.slice(1));
+}
+</script>
+</body>
+</html>
